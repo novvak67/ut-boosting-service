@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UT Boosting Service</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F0D060;
+    --gold-dark: #9A7D20;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #222222;
+    --text: #E8E8E8;
+    --text-muted: #888;
+    --border: rgba(212,175,55,0.25);
+  }
+  body { font-family: 'Barlow', sans-serif; background: var(--black); color: var(--text); overflow-x: hidden; }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,10,10,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--gold); }
+  .logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta { background: var(--gold); color: var(--black) !important; padding: 8px 20px; border-radius: 4px; font-weight: 700 !important; }
+  .nav-cta:hover { background: var(--gold-light) !important; }
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 40px 80px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(212,175,55,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(212,175,55,0.1); border: 1px solid var(--border);
+    color: var(--gold); font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px; margin-bottom: 28px;
+  }
+  .hero-badge::before { content: '⚡'; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(64px, 10vw, 120px); line-height: 0.9; letter-spacing: 4px; margin-bottom: 24px; }
+  h1 .line1 { color: var(--text); display: block; }
+  h1 .line2 { color: var(--gold); display: block; }
+  .hero-sub { font-size: 18px; color: var(--text-muted); max-width: 520px; line-height: 1.6; margin-bottom: 48px; }
+  .hero-sub strong { color: var(--gold); font-weight: 600; }
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--black);
+    padding: 16px 36px; border-radius: 4px;
+    font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: 1px; text-transform: uppercase;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: var(--gold);
+    padding: 16px 36px; border-radius: 4px; border: 1px solid var(--gold);
+    font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: 1px; text-transform: uppercase;
+    text-decoration: none; cursor: pointer; display: inline-block;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-secondary:hover { background: rgba(212,175,55,0.1); transform: translateY(-2px); }
+  .hero-stats { display: flex; gap: 48px; margin-top: 72px; flex-wrap: wrap; justify-content: center; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+  .stat-divider { width: 1px; background: var(--border); }
+  section { padding: 100px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 5vw, 56px); letter-spacing: 2px; line-height: 1; margin-bottom: 16px; }
+  .section-desc { color: var(--text-muted); font-size: 16px; line-height: 1.7; max-width: 560px; }
+
+  /* PRICING - 4 kolumny */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px; margin-top: 60px;
+  }
+  .price-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 32px 24px; position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+    display: flex; flex-direction: column;
+  }
+  .price-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .price-card.featured {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #1A1A0A 0%, #1A1800 100%);
+  }
+  .featured-badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--black);
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; padding: 4px 14px; border-radius: 100px;
+    white-space: nowrap;
+  }
+  .tier-icon { font-size: 26px; margin-bottom: 12px; }
+  .tier-name { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; color: var(--text); margin-bottom: 2px; }
+  .tier-record {
+    display: inline-block;
+    background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.3);
+    color: var(--gold); font-size: 13px; font-weight: 700;
+    padding: 3px 10px; border-radius: 4px; margin-bottom: 20px; letter-spacing: 1px;
+  }
+  .tier-price { font-family: 'Bebas Neue', sans-serif; font-size: 50px; color: var(--gold); line-height: 1; margin-bottom: 4px; }
+  .tier-price span { font-size: 20px; vertical-align: top; margin-top: 8px; display: inline-block; }
+  .tier-period { font-size: 12px; color: var(--text-muted); margin-bottom: 24px; }
+  .tier-features { list-style: none; margin-bottom: 28px; flex: 1; }
+  .tier-features li {
+    font-size: 13px; color: var(--text);
+    padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tier-features li::before { content: '✦'; color: var(--gold); font-size: 9px; flex-shrink: 0; }
+
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 60px; }
+  .review-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 8px; padding: 28px; }
+  .review-stars { color: var(--gold); font-size: 14px; letter-spacing: 2px; margin-bottom: 16px; }
+  .review-text { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 20px; font-style: italic; }
+  .review-author { display: flex; align-items: center; gap: 12px; }
+  .review-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(212,175,55,0.15); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: var(--gold); }
+  .review-name { font-weight: 600; font-size: 14px; }
+  .review-meta { font-size: 12px; color: var(--text-muted); }
+
+  .form-section { max-width: 1100px; margin: 0 auto; padding: 100px 40px; }
+  .form-wrap {
+    background: var(--dark2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 56px; max-width: 680px; margin: 60px auto 0; position: relative; overflow: hidden;
+  }
+  .form-wrap::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .form-row { margin-bottom: 24px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; background: var(--dark3); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; padding: 14px 16px;
+    color: var(--text); font-family: 'Barlow', sans-serif; font-size: 15px;
+    outline: none; transition: border-color 0.2s; appearance: none;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--gold); }
+  .form-row select { cursor: pointer; }
+  .form-row textarea { resize: vertical; min-height: 100px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .discord-note {
+    background: rgba(88,101,242,0.1); border: 1px solid rgba(88,101,242,0.3);
+    border-radius: 6px; padding: 14px 18px; font-size: 13px; color: #8B9DFF;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+  }
+  .discord-note::before { content: '💬'; font-size: 18px; }
+  .form-submit { width: 100%; margin-top: 8px; }
+  .full-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+  footer { border-top: 1px solid var(--border); padding: 40px; text-align: center; color: var(--text-muted); font-size: 13px; }
+  footer .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 3px; color: var(--gold); margin-bottom: 12px; }
+
+  @media (max-width: 900px) {
+    .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    section, .form-section { padding: 60px 20px; }
+    .form-wrap { padding: 32px 24px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    .stat-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">UT<span>Boost</span></div>
+  <div class="nav-links">
+    <a href="#pricing">Cennik</a>
+    <a href="#reviews">Opinie</a>
+    <a href="#order" class="nav-cta">Zamów</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">EA FC 26 · UT Champions</div>
+  <h1>
+    <span class="line1">Twój ranking.</span>
+    <span class="line2">Nasza robota.</span>
+  </h1>
+  <p class="hero-sub">
+    Profesjonalny boosting <strong>UT Champions</strong> w EA FC 26.
+    Gramy na Twoim koncie — Ty cieszysz się nagrodami.
+  </p>
+  <div class="hero-btns">
+    <a href="#order" class="btn-primary">Zamów boost</a>
+    <a href="#pricing" class="btn-secondary">Zobacz cennik</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Zamówień</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Zadowolonych klientów</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-num">24H</div><div class="stat-label">Czas realizacji</div></div>
+  </div>
+</div>
+
+<div class="full-divider"></div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Cennik</div>
+  <div class="section-title">Wybierz swoją rangę</div>
+  <p class="section-desc">Każdy pakiet to rozegranie pełnych meczy UT Champions na Twoim koncie przez doświadczonego gracza.</p>
+  <div class="pricing-grid">
+
+    <div class="price-card">
+      <div class="tier-icon">🥉</div>
+      <div class="tier-name">IV Ranga</div>
+      <div class="tier-record">12 — 3</div>
+      <div class="tier-price"><span>zł</span>99</div>
+      <div class="tier-period">za turniej</div>
+      <ul class="tier-features">
+        <li>12 wygranych z 15</li>
+        <li>Kontakt przez Discord</li>
+        <li>Realizacja do 24h</li>
+        <li>Nagrody IV rangi</li>
+      </ul>
+      <a href="#order" class="btn-secondary" style="display:block; text-align:center; font-size:13px; padding:12px;">Wybierz</a>
+    </div>
+
+    <div class="price-card">
+      <div class="tier-icon">🥈</div>
+      <div class="tier-name">III Ranga</div>
+      <div class="tier-record">13 — 2</div>
+      <div class="tier-price"><span>zł</span>139</div>
+      <div class="tier-period">za turniej</div>
+      <ul class="tier-features">
+        <li>13 wygranych z 15</li>
+        <li>Kontakt przez Discord</li>
+        <li>Realizacja do 18h</li>
+        <li>Nagrody III rangi</li>
+      </ul>
+      <a href="#order" class="btn-secondary" style="display:block; text-align:center; font-size:13px; padding:12px;">Wybierz</a>
+    </div>
+
+    <div class="price-card">
+      <div class="tier-icon">🥇</div>
+      <div class="tier-name">II Ranga</div>
+      <div class="tier-record">14 — 1</div>
+      <div class="tier-price"><span>zł</span>169</div>
+      <div class="tier-period">za turniej</div>
+      <ul class="tier-features">
+        <li>14 wygranych z 15</li>
+        <li>Kontakt przez Discord</li>
+        <li>Realizacja do 12h</li>
+        <li>Nagrody II rangi</li>
+      </ul>
+      <a href="#order" class="btn-secondary" style="display:block; text-align:center; font-size:13px; padding:12px;">Wybierz</a>
+    </div>
+
+    <div class="price-card featured">
+      <div class="featured-badge">Elite</div>
+      <div class="tier-icon">💎</div>
+      <div class="tier-name">I Ranga</div>
+      <div class="tier-record">15 — 0</div>
+      <div class="tier-price"><span>zł</span>199</div>
+      <div class="tier-period">za turniej</div>
+      <ul class="tier-features">
+        <li>15 wygranych z 15</li>
+        <li>Kontakt przez Discord</li>
+        <li>Realizacja do 12h</li>
+        <li>Nagrody I rangi</li>
+      </ul>
+      <a href="#order" class="btn-primary" style="display:block; text-align:center; font-size:13px; padding:12px;">Wybierz</a>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-label">Opinie</div>
+  <div class="section-title">Co mówią klienci</div>
+  <p class="section-desc">Prawdziwe opinie od graczy, którzy skorzystali z naszego serwisu.</p>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Zamówiłem II rangę w piątek wieczorem, gotowe było przed południem w sobotę. Wyniki lepsze niż się spodziewałem — mocno polecam!"</p>
+      <div class="review-author">
+        <div class="review-avatar">MK</div>
+        <div><div class="review-name">Michał K.</div><div class="review-meta">II Ranga · EA FC 26</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Super kontakt przez Discord, zawsze odpisują szybko. Już trzeci raz korzystam i za każdym razem wszystko sprawnie i profesjonalnie."</p>
+      <div class="review-author">
+        <div class="review-avatar">PW</div>
+        <div><div class="review-name">Patryk W.</div><div class="review-meta">I Ranga · EA FC 26</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Nie wierzyłem że to zadziała tak sprawnie, ale wow — w 8 godzin miałem pełny wynik. Konto bezpieczne, ceny uczciwe. Wrócę na pewno."</p>
+      <div class="review-author">
+        <div class="review-avatar">AT</div>
+        <div><div class="review-name">Adam T.</div><div class="review-meta">III Ranga · EA FC 26</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- ORDER FORM -->
+<div class="form-section" id="order">
+  <div class="section-label">Zamów</div>
+  <div class="section-title">Złóż zamówienie</div>
+  <p class="section-desc">Wypełnij formularz — skontaktujemy się z Tobą przez Discord w ciągu kilku minut.</p>
+  <div class="form-wrap">
+    <div class="discord-note">
+      Po zamówieniu skontaktujemy się z Tobą przez <strong>Discord</strong> — upewnij się, że Twój nick jest aktualny.
+    </div>
+    <div class="form-row">
+      <label>Nick Discord</label>
+      <input type="text" placeholder="np. gracz#1234" />
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Pakiet</label>
+        <select>
+          <option>IV Ranga (12-3) — 99 zł</option>
+          <option>III Ranga (13-2) — 139 zł</option>
+          <option>II Ranga (14-1) — 169 zł</option>
+          <option>I Ranga (15-0) — 199 zł</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Platforma</label>
+        <select>
+          <option>PlayStation</option>
+          <option>Xbox</option>
+          <option>PC</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Uwagi (opcjonalnie)</label>
+      <textarea placeholder="Dodatkowe informacje, preferencje..."></textarea>
+    </div>
+    <button class="btn-primary form-submit" onclick="alert('Dziękujemy! Skontaktujemy się z Tobą przez Discord wkrótce. ⚽')">
+      Wyślij zamówienie →
+    </button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">UTBoost</div>
+  <p>© 2026 UT Boosting Service · EA FC 26 UT Champions</p>
+  <p style="margin-top: 8px;">Kontakt: Discord</p>
+</footer>
+
+</body>
+</html>
